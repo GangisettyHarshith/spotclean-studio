@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    SpotClean Studio — One-shot Windows Setup Script.
+    SpotClean Studio - One-shot Windows Setup Script.
     Creates a local Python virtual environment, installs dependencies,
     checks FFmpeg, and registers the global `run-watermark` command.
 
@@ -31,7 +31,7 @@ function Warn([string]$m) { Write-Host "[Warn]  $m" -ForegroundColor Yellow }
 
 Write-Host ""
 Write-Host "=====================================================" -ForegroundColor DarkGray
-Write-Host "  SpotClean Studio — Windows One-Shot Setup" -ForegroundColor White
+Write-Host "  SpotClean Studio - Windows One-Shot Setup" -ForegroundColor White
 Write-Host "=====================================================" -ForegroundColor DarkGray
 
 # 1. Check required files

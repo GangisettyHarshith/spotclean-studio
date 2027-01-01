@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title SpotClean Studio — Offline Logo Remover
+title SpotClean Studio - Offline Logo Remover
 cd /d "%~dp0"
 
 set "PY="
