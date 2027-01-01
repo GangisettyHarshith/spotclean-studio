@@ -1,0 +1,59 @@
+# Python virtual environments & caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Secrets & local environment overrides
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Runtime state, batch archives & personal media (never commit uploads/outputs!)
+jobs/
+batches/
+qc/
+out/
+output/
+*_clean/
+*_clean.*
+.spotclean.pid
+.spotclean.port
+*.pid
+*.port
+*.log
+*.tmp
+*.part
+*.bak
+recursive_test_verify.png
+
+# Safety net: block stray media/archives dropped in the repo root
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+*.m4v
+*.zip
+*.wav
+*.mp3
+
+# Local developer scratch scripts (contain machine-specific test paths)
+build_templates.py
+polish_templates.py
+refine_plateau.py
+smoke_test.py
+test_recursive.py
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

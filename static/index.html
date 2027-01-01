@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SpotClean Studio: Offline Watermark Remover</title>
+<meta name="description" content="Drop a photo, video, or ZIP to remove Gemini, Flow, and Veo watermarks locally with zero crop. Export Original, 1080p, 720p, or 480p." />
+<meta name="keywords" content="watermark remover, Gemini watermark remover, Google Flow watermark remover, Veo watermark remover, zero crop watermark removal, batch ZIP watermark remover, offline video watermark remover" />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#C81E2B" />
+<link rel="canonical" href="/" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" href="/assets/og.png" />
+<link rel="preload" href="/assets/fonts/archivo-latin-var.woff2" as="font" type="font/woff2" crossorigin />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="SpotClean Studio" />
+<meta property="og:title" content="SpotClean Studio: Clean Watermarks Instantly With Zero Crop" />
+<meta property="og:description" content="Drop a photo, video, or ZIP pack. Automatic multi-pass cleanup removes sparkle marks and Veo corner text, then lets you download Original, 1080p, 720p, or 480p." />
+<meta property="og:image" content="/assets/og.png" />
+<meta property="og:url" content="/" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="SpotClean Studio: Clean Watermarks Instantly" />
+<meta name="twitter:description" content="Auto-detects photos, videos, and ZIPs. Zero crop, live percentage progress, and 1080p/720p/480p downloads." />
+<meta name="twitter:image" content="/assets/og.png" />
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "SpotClean Studio",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Windows, macOS, Linux",
+      "softwareVersion": "2.1.0",
+      "description": "Local zero-crop watermark remover for Gemini, Google Flow, and Veo photos, videos, and ZIP archives with Original, 1080p, 720p, and 480p downloads.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "featureList": [
+        "Auto-detects photos, videos, and ZIP archives",
+        "Instant automatic multi-pass watermark removal",
+        "Zero cropping with original audio preserved",
+        "Fading star guard and Veo corner text cleanup",
+        "Download in Original, 1080p, 720p, or 480p"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does SpotClean crop my photo or video?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. SpotClean un-blends corner marks and polishes only the thin outer edge to keep original framing and sound intact." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I upload a ZIP containing multiple images and videos?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Drop any ZIP archive and SpotClean cleans every supported photo and video inside, displays live overall percentage progress, and packs them into a clean ZIP download." }
+        },
+        {
+          "@type": "Question",
+          "name": "Which download resolutions are available?",
+          "acceptedAnswer": { "@type": "Answer", "text": "You can download Original quality, 1080p, 720p, or 480p with aspect ratio locked for both landscape videos and vertical Reels or Shorts." }
+        },
+        {
+          "@type": "Question",
+          "name": "Are my files uploaded to a third-party cloud server?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. SpotClean Studio runs locally on this machine with zero external uploads, zero tracking, and even self-hosted fonts." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it remove moving stars and Veo corner text?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Multi-sweep tracking clears primary, secondary, and bottom-band stars, skips star-free frames to prevent dark ghosts, and removes tiny static Veo corner text." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<style>
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/assets/fonts/archivo-latin-var.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: light;
+  --paper: #faf9f7;
+  --paper-card: #ffffff;
+  --paper-soft: #f3f0ec;
+  --ink: #141313;
+  --ink-2: #35312f;
+  --muted: #5f5954;
+  --line: #e4dfd8;
+  --line-strong: #c8c1b8;
+  --red: #c41e2b;
+  --red-hover: #9f1520;
+  --red-soft: rgba(196, 30, 43, 0.075);
+  --red-ring: rgba(196, 30, 43, 0.24);
+  --red-ink: #fdfcfb;
+  --green: #166534;
+  --green-soft: rgba(22, 101, 52, 0.1);
+  --amber: #92400e;
+  --amber-soft: rgba(146, 64, 14, 0.11);
+  --stage: #151414;
+  --r-xl: 22px;
+  --r-lg: 16px;
+  --r-md: 12px;
+  --r-sm: 8px;
+  --r-pill: 999px;
+  --shadow-card: 0 20px 50px -24px rgba(20, 19, 19, 0.14), 0 4px 12px -4px rgba(20, 19, 19, 0.05);
+  --shadow-soft: 0 8px 24px -14px rgba(20, 19, 19, 0.11);
+  --shadow-red: 0 10px 22px -10px rgba(196, 30, 43, 0.45);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --font: "Archivo", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --container: 1200px;
+  --gutter: 24px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow-x: clip; background: var(--paper); color: var(--ink); scroll-behavior: smooth; }
+html { scroll-padding-top: 76px; scrollbar-color: var(--line-strong) var(--paper); }
+body {
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  caret-color: var(--red);
+}
+::selection { background: rgba(196, 30, 43, 0.16); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+img, video { max-width: 100%; height: auto; display: block; }
+svg { display: block; }
+button, input, select { font: inherit; color: inherit; }
+a { color: inherit; text-underline-offset: 0.2em; }
+p { text-wrap: pretty; }
+.num { font-variant-numeric: tabular-nums; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+.skip-link {
+  position: absolute; left: -9999px; top: 8px; z-index: 999;
+  padding: 10px 16px; border-radius: var(--r-md);
+  background: var(--ink); color: var(--paper); font-weight: 600; text-decoration: none;
+}
+.skip-link:focus { left: 12px; }
+
+.container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+
+/* Optical drafting backdrop on hero & subtle dot matrix on proof band */
+.bg-canvas {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(rgba(20, 19, 19, 0.055) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.bg-dots {
+  background-color: var(--paper-soft);
+  background-image: radial-gradient(rgba(196, 30, 43, 0.1) 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+}
+
+/* Header */
+header.site-nav {
+  position: sticky; top: 0; z-index: 200;
+  background: rgba(250, 249, 247, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.nav-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; min-height: 64px;
+}
+.brand-logo {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 44px; text-decoration: none; white-space: nowrap; flex-shrink: 0;
+}
+.brand-mark { width: 32px; height: 32px; flex-shrink: 0; }
+.brand-wordmark { display: inline-flex; align-items: baseline; gap: 6px; line-height: 1; }
+.brand-wordmark strong { font-weight: 800; font-size: 19px; letter-spacing: -0.03em; color: var(--ink); text-transform: uppercase; }
+.brand-wordmark span { font-weight: 500; font-size: 14px; color: var(--red); }
+
+.nav-links { display: flex; align-items: center; gap: 18px; }
+.nav-links a.nav-item {
+  font-size: 14px; font-weight: 500; text-decoration: none; color: var(--ink-2);
+  min-height: 44px; display: inline-flex; align-items: center;
+  transition: color 140ms var(--ease);
+}
+.nav-links a.nav-item:hover { color: var(--red); }
+
+/* Mobile compact jump menu */
+details.mobile-menu { display: none; position: relative; }
+details.mobile-menu summary {
+  list-style: none; min-height: 44px; min-width: 44px; padding: 0 12px;
+  border-radius: var(--r-md); border: 1px solid var(--line-strong);
+  background: var(--paper-card); font-size: 13px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+details.mobile-menu summary::-webkit-details-marker { display: none; }
+.mobile-drawer {
+  position: absolute; right: 0; top: 50px; min-width: 190px;
+  background: var(--paper-card); border: 1px solid var(--line); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card); padding: 8px; display: flex; flex-direction: column; gap: 2px;
+  z-index: 300;
+}
+.mobile-drawer a {
+  min-height: 44px; padding: 0 12px; border-radius: var(--r-sm);
+  display: flex; align-items: center; text-decoration: none;
+  font-size: 14px; font-weight: 600; color: var(--ink);
+}
+.mobile-drawer a:hover, .mobile-drawer a:focus-visible { background: var(--red-soft); color: var(--red); }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 18px;
+  border-radius: var(--r-md); border: 1px solid var(--line-strong);
+  background: var(--paper-card); color: var(--ink);
+  font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer;
+  white-space: nowrap;
+  transition: transform 140ms var(--ease), background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+}
+.btn:hover:not(:disabled) { background: var(--paper-soft); border-color: var(--ink); transform: translateY(-1px); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.primary { background: var(--red); border-color: var(--red); color: var(--red-ink); box-shadow: var(--shadow-red); }
+.btn.primary:hover:not(:disabled) { background: var(--red-hover); border-color: var(--red-hover); }
+.btn.dark { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.btn.dark:hover:not(:disabled) { background: var(--ink-2); }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+.btn.ghost:hover:not(:disabled) { background: var(--paper-soft); color: var(--ink); border-color: transparent; }
+.btn.nav-cta { min-height: 44px; padding: 0 14px; font-size: 13px; border-color: var(--ink); }
+.dp-brand {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; flex-shrink: 0; border-radius: 6px;
+  transition: transform 140ms var(--ease), opacity 140ms var(--ease);
+}
+.dp-brand:hover { transform: translateY(-1px); opacity: 0.92; }
+.dp-brand img { height: 34px; width: auto; display: block; }
+.hero-credit {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 13px; color: var(--muted); flex-wrap: wrap;
+}
+.ig-link {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 36px; padding: 0 10px; border-radius: var(--r-pill);
+  border: 1px solid var(--line-strong); background: var(--paper-card);
+  color: var(--ink); font-size: 13px; font-weight: 700; text-decoration: none;
+  transition: border-color 140ms var(--ease), color 140ms var(--ease), background-color 140ms var(--ease);
+}
+.ig-link:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+.ig-link svg { flex-shrink: 0; }
+
+/* Styled Accessible Range Sliders (44px vertical touch target!) */
+input[type="range"].styled-range {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 44px; background: transparent; cursor: pointer; touch-action: pan-y;
+}
+input[type="range"].styled-range::-webkit-slider-runnable-track {
+  height: 6px; border-radius: var(--r-pill); background: var(--line);
+}
+input[type="range"].styled-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 24px; height: 24px; border-radius: 50%; margin-top: -9px;
+  background: var(--red); border: 3px solid var(--paper-card);
+  box-shadow: 0 2px 8px rgba(20, 19, 19, 0.25);
+}
+input[type="range"].styled-range::-moz-range-track {
+  height: 6px; border-radius: var(--r-pill); background: var(--line);
+}
+input[type="range"].styled-range::-moz-range-thumb {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--red); border: 3px solid var(--paper-card);
+  box-shadow: 0 2px 8px rgba(20, 19, 19, 0.25);
+}
+
+/* First-Screen Hero + Instant Auto-Process Uploader */
+section.hero { padding: 28px 0 48px; border-bottom: 1px solid var(--line); }
+.hero-stack {
+  max-width: 840px; margin-inline: auto;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px;
+}
+.hero-copy h1 {
+  font-size: clamp(2rem, 4.8vw, 3.5rem);
+  font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; color: var(--ink);
+  text-wrap: balance;
+}
+.hero-copy h1 .accent { color: var(--red); }
+.hero-copy p.lead {
+  margin-top: 10px; font-size: clamp(0.98rem, 1.7vw, 1.1rem);
+  color: var(--muted); max-width: 54ch; margin-inline: auto; text-wrap: balance;
+}
+
+.app-card {
+  width: 100%; background: var(--paper-card);
+  border-radius: var(--r-xl); box-shadow: var(--shadow-card);
+  padding: 20px; text-align: left;
+  transition: box-shadow 220ms var(--ease);
+}
+.app-card.drag { box-shadow: 0 0 0 3px var(--red), var(--shadow-card); }
+
+/* Single Dismissible Inline Error Banner (replaces all alert() dialogs!) */
+.err-banner {
+  display: none; align-items: flex-start; justify-content: space-between; gap: 12px;
+  padding: 12px 14px; margin-bottom: 14px; border-radius: var(--r-md);
+  background: var(--red-soft); border: 1px solid rgba(196, 30, 43, 0.35);
+  color: var(--ink); font-size: 14px;
+}
+.err-banner.show { display: flex; }
+.err-banner strong { color: var(--red); display: block; font-size: 13px; margin-bottom: 2px; }
+.err-close {
+  background: transparent; border: none; color: var(--ink);
+  min-width: 36px; min-height: 36px; border-radius: var(--r-sm);
+  cursor: pointer; font-weight: 700; font-size: 18px; line-height: 1; flex-shrink: 0;
+}
+.err-close:hover { background: rgba(196, 30, 43, 0.14); }
+
+/* State 1: Idle Drop Well (no nested heavy solid card border!) */
+.drop-zone {
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  outline: 2px dashed rgba(196, 30, 43, 0.32);
+  outline-offset: -4px;
+  padding: 36px 20px;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px;
+  cursor: pointer;
+  transition: background-color 180ms var(--ease), outline-color 180ms var(--ease);
+}
+.drop-zone:hover, .app-card.drag .drop-zone { background: var(--red-soft); outline-color: var(--red); }
+.drop-icon {
+  width: 52px; height: 52px; border-radius: 14px;
+  background: var(--paper-card); box-shadow: var(--shadow-soft);
+  display: grid; place-items: center; color: var(--red);
+  animation: floatIdle 4s ease-in-out infinite;
+}
+@keyframes floatIdle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.drop-zone strong { font-size: 19px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
+.drop-zone span.sub { font-size: 14px; color: var(--muted); max-width: 44ch; }
+.format-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 2px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 10px; border-radius: var(--r-pill);
+  border: 1px solid var(--line); background: var(--paper-card);
+  font-size: 12px; font-weight: 600; color: var(--ink-2); white-space: nowrap;
+}
+.pill.red { border-color: rgba(196, 30, 43, 0.28); background: var(--red-soft); color: var(--red); }
+.pill.green { border-color: rgba(22, 101, 52, 0.3); background: var(--green-soft); color: var(--green); }
+.pill.amber { border-color: rgba(146, 64, 14, 0.3); background: var(--amber-soft); color: var(--amber); }
+
+/* State 2: Active Processing / Cancelled / Error Panel */
+.proc-panel {
+  display: none; flex-direction: column; align-items: center; text-align: center;
+  padding: 26px 16px; gap: 14px;
+}
+.proc-panel.show { display: flex; }
+.ring-wrap { position: relative; width: 116px; height: 116px; }
+.ring-svg { width: 116px; height: 116px; transform: rotate(-90deg); }
+.ring-track { fill: none; stroke: var(--line); stroke-width: 8; }
+.ring-fill {
+  fill: none; stroke: var(--red); stroke-width: 8; stroke-linecap: round;
+  stroke-dasharray: 314.16; stroke-dashoffset: 314.16;
+  transition: stroke-dashoffset 220ms var(--ease);
+}
+.ring-pct {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 26px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.proc-meta h2 { font-size: 20px; font-weight: 700; color: var(--ink); margin-top: 8px; }
+.proc-meta p { font-size: 14px; color: var(--muted); margin-top: 4px; max-width: 46ch; }
+.linear-bar {
+  width: 100%; max-width: 400px; height: 8px;
+  border-radius: var(--r-pill); background: var(--paper-soft); overflow: hidden;
+}
+.linear-fill {
+  height: 100%; width: 100%; background: var(--red);
+  transform-origin: left center; transform: scaleX(0);
+  transition: transform 220ms var(--ease);
+}
+.proc-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px; }
+
+/* State 3: Result View */
+.result-panel { display: none; flex-direction: column; gap: 16px; }
+.result-panel.show { display: flex; }
+.result-top {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--line);
+}
+.result-title { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 200px; }
+.fname-wrap { display: flex; align-items: baseline; min-width: 0; font-size: 17px; font-weight: 700; color: var(--ink); }
+.fname-base { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fname-ext { flex-shrink: 0; white-space: nowrap; }
+.result-title span.meta { font-size: 13px; color: var(--muted); }
+
+.result-grid {
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 18px; align-items: start;
+}
+.preview-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
+}
+.preview-head span { font-size: 12px; font-weight: 600; color: var(--muted); }
+.seg-tabs {
+  display: inline-flex; padding: 3px; border-radius: var(--r-sm);
+  background: var(--paper-soft); border: 1px solid var(--line);
+}
+.seg-btn {
+  min-height: 36px; padding: 0 12px; border: none; border-radius: 6px;
+  background: transparent; font-size: 12px; font-weight: 600; color: var(--ink-2); cursor: pointer;
+}
+.seg-btn.active { background: var(--paper-card); color: var(--ink); box-shadow: 0 1px 4px rgba(20, 19, 19, 0.12); }
+
+/* Direct-Drag Comparison Stage (exact 16:10 to match engine.py crop!) */
+.result-preview {
+  position: relative; border-radius: var(--r-lg); overflow: hidden;
+  background: var(--stage); aspect-ratio: 16 / 10; user-select: none; -webkit-user-select: none;
+  -webkit-user-drag: none; touch-action: none; cursor: ew-resize;
+}
+.result-preview img, .result-preview video {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+}
+.result-preview img { pointer-events: none; -webkit-user-drag: none; user-select: none; }
+.result-preview.contain-mode img, .result-preview.contain-mode video { object-fit: contain; }
+.result-preview.video-mode { cursor: default; touch-action: auto; }
+.wipe-after { clip-path: inset(0 0 0 50%); }
+.wipe-line {
+  position: absolute; top: 0; bottom: 0; left: 50%; width: 2.5px;
+  background: var(--red); pointer-events: none; z-index: 4;
+}
+.wipe-handle {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--paper-card); border: 2px solid var(--red);
+  box-shadow: 0 4px 14px rgba(20, 19, 19, 0.35);
+  display: grid; place-items: center; color: var(--red);
+}
+.wipe-tag {
+  position: absolute; top: 10px; z-index: 5;
+  padding: 4px 10px; border-radius: var(--r-pill);
+  font-size: 11px; font-weight: 700; pointer-events: none;
+  background: rgba(20, 19, 19, 0.82); color: var(--paper);
+}
+.wipe-tag.l { left: 10px; }
+.wipe-tag.r { right: 10px; background: var(--red); color: var(--red-ink); }
+
+/* Dedicated ZIP Summary Card (replaces fake wipe slider!) */
+.zip-summary {
+  border-radius: var(--r-lg); background: var(--paper); border: 1px solid var(--line);
+  padding: 16px; display: none; flex-direction: column; gap: 10px;
+}
+.zip-summary.show { display: flex; }
+.zip-stats { display: flex; flex-wrap: wrap; gap: 8px; }
+.zip-files {
+  list-style: none; max-height: 180px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink-2);
+}
+.zip-files li { padding: 4px 8px; border-radius: 6px; background: var(--paper-card); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zip-fail { color: var(--red); font-size: 12px; }
+
+/* Resolution Download Cards (distinct download action, high contrast!) */
+.dl-box { display: flex; flex-direction: column; gap: 12px; }
+.dl-box h3 { font-size: 15px; font-weight: 700; color: var(--ink); }
+.quality-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.qbtn {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  min-height: 64px; padding: 10px 12px; border-radius: var(--r-md);
+  border: 1px solid var(--line-strong); background: var(--paper-card); color: var(--ink);
+  cursor: pointer; text-align: left;
+  transition: transform 140ms var(--ease), border-color 140ms var(--ease), background-color 140ms var(--ease);
+}
+.qbtn:hover:not(:disabled) { border-color: var(--red); background: var(--red-soft); transform: translateY(-1px); }
+.qbtn:active:not(:disabled) { transform: translateY(1px); }
+.qbtn:disabled { opacity: 0.55; cursor: wait; }
+.qbtn.primary-q { background: var(--red); border-color: var(--red); color: var(--red-ink); box-shadow: var(--shadow-red); }
+.qbtn.primary-q:hover:not(:disabled) { background: var(--red-hover); border-color: var(--red-hover); }
+.qbtn-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.qbtn b { font-size: 15px; font-weight: 700; }
+.qbtn small { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.qbtn.primary-q small { color: var(--red-ink); }
+.dl-status { font-size: 13px; color: var(--ink-2); }
+.dl-status:empty { display: none; }
+.result-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Batch Queue */
+.batch-list {
+  display: none; flex-direction: column; gap: 8px;
+  margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);
+}
+.batch-list.show { display: flex; }
+.batch-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 2px; }
+.batch-head span { font-size: 12px; font-weight: 700; color: var(--muted); }
+.batch-row {
+  width: 100%; text-align: left;
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 10px; align-items: center; min-height: 52px;
+  padding: 6px 10px; border-radius: var(--r-md);
+  border: 1px solid var(--line); background: var(--paper); cursor: pointer;
+}
+.batch-row:hover { border-color: var(--line-strong); }
+.batch-row.active { border-color: var(--red); background: var(--red-soft); }
+.batch-thumb { width: 44px; height: 32px; border-radius: 6px; object-fit: cover; background: var(--stage); }
+.batch-name { font-size: 13px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.batch-sub { font-size: 12px; color: var(--muted); }
+
+/* Collapsible Fine-Tune with visible rotating chevron! */
+details.finetune { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+details.finetune summary {
+  cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ink-2);
+  list-style: none; min-height: 44px; padding: 0 12px; border-radius: var(--r-md);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+details.finetune summary:hover { background: var(--paper-soft); color: var(--red); }
+details.finetune summary::-webkit-details-marker { display: none; }
+details.finetune summary svg.chev { transition: transform 180ms var(--ease); }
+details.finetune[open] summary svg.chev { transform: rotate(180deg); }
+.ft-body {
+  margin-top: 10px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 16px; align-items: start; padding: 14px; border-radius: var(--r-lg);
+  background: var(--paper); border: 1px solid var(--line);
+}
+canvas#manualCanvas {
+  width: 100%; height: auto; border-radius: var(--r-md);
+  border: 1px solid var(--line-strong); background: var(--stage);
+  cursor: crosshair; touch-action: none; display: block;
+}
+.ft-controls { display: flex; flex-direction: column; gap: 10px; }
+.corners { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.cbtn {
+  min-height: 40px; border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong); background: var(--paper-card);
+  font-size: 12px; font-weight: 700; color: var(--ink-2); cursor: pointer;
+}
+.cbtn.active { background: var(--red); border-color: var(--red); color: var(--red-ink); }
+.cbtn:disabled { opacity: 0.4; cursor: not-allowed; }
+.ft-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-2); font-weight: 600; }
+.ft-field select {
+  min-height: 44px; padding: 0 10px; border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong); background: var(--paper-card); font-size: 13px; font-weight: 500;
+}
+.chk { display: flex; align-items: center; gap: 8px; min-height: 36px; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+.chk input { accent-color: var(--red); width: 18px; height: 18px; }
+.privacy-line { font-size: 13px; color: var(--muted); }
+
+/* Lower Editorial Sections */
+section.band { padding: 68px 0; border-bottom: 1px solid var(--line); }
+.sec-head {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  gap: 16px; margin-bottom: 32px;
+}
+.sec-head h2 {
+  font-size: clamp(1.75rem, 3.4vw, 2.6rem);
+  font-weight: 800; letter-spacing: -0.03em; line-height: 1.08;
+  color: var(--ink); max-width: 22ch; text-wrap: balance;
+}
+.sec-head p { font-size: 16px; color: var(--muted); max-width: 44ch; }
+
+/* Steps */
+.steps-layout {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px; align-items: center;
+}
+.steps-cards { display: flex; flex-direction: column; gap: 12px; }
+.step-card {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px;
+  padding: 20px; border-radius: var(--r-lg);
+  background: var(--paper-card); box-shadow: var(--shadow-soft);
+}
+.step-num {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: var(--red-soft); color: var(--red);
+  display: grid; place-items: center; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.step-card h3 { font-size: 18px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.step-card p { font-size: 14px; color: var(--muted); }
+.media-card {
+  border-radius: var(--r-xl); overflow: hidden;
+  background: var(--paper-card); box-shadow: var(--shadow-card);
+}
+.media-card img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.media-card figcaption { padding: 10px 16px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
+
+/* Proof Section */
+.proof-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+.proof-wipe-card {
+  padding: 12px; border-radius: var(--r-xl); background: var(--paper-card); box-shadow: var(--shadow-card);
+}
+.wipe-frame {
+  position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-lg);
+  overflow: hidden; background: var(--stage); user-select: none; -webkit-user-select: none;
+  -webkit-user-drag: none; touch-action: none; cursor: ew-resize;
+}
+.wipe-frame img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  pointer-events: none; -webkit-user-drag: none; user-select: none;
+}
+.proof-points { display: flex; flex-direction: column; gap: 12px; }
+.point-card { padding: 18px 20px; border-radius: var(--r-lg); background: var(--paper-card); box-shadow: var(--shadow-soft); }
+.point-card strong { display: block; font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.point-card p { font-size: 14px; color: var(--muted); }
+
+.craft-banner {
+  margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 24px; align-items: center; padding: 20px; border-radius: var(--r-xl);
+  background: var(--paper-card); box-shadow: var(--shadow-soft);
+}
+.craft-banner img { border-radius: var(--r-lg); width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.craft-banner h3 { font-size: 22px; font-weight: 800; letter-spacing: -0.025em; margin-bottom: 8px; text-wrap: balance; }
+.craft-banner p { font-size: 15px; color: var(--muted); max-width: 44ch; }
+
+/* Setup OS Tabs (balanced, zero empty gap!) */
+.setup-panel {
+  border-radius: var(--r-xl); background: var(--paper-card); box-shadow: var(--shadow-card);
+  padding: 20px; max-width: 820px; margin-inline: auto;
+}
+.os-tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.os-tab {
+  min-height: 44px; padding: 0 18px; border-radius: var(--r-md);
+  border: 1px solid var(--line-strong); background: var(--paper);
+  font-size: 14px; font-weight: 600; color: var(--ink-2); cursor: pointer;
+}
+.os-tab.active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.cmd-box { position: relative; }
+pre.cmd {
+  background: var(--stage); color: var(--paper);
+  padding: 16px 86px 16px 16px; border-radius: var(--r-md);
+  font-size: 13px; line-height: 1.7; overflow-x: auto;
+}
+.copy-btn {
+  position: absolute; top: 8px; right: 8px;
+  min-height: 44px; padding: 0 14px; border-radius: var(--r-sm);
+  border: 1px solid #595552; background: #2b2928;
+  color: var(--paper); font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.copy-btn:hover { background: var(--red); border-color: var(--red); }
+
+/* Balanced 2-Column FAQ */
+.faq-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 36px; align-items: start; }
+.faq-list { display: flex; flex-direction: column; gap: 10px; }
+details.card-toggle { border-radius: var(--r-lg); background: var(--paper-card); box-shadow: var(--shadow-soft); overflow: hidden; }
+details.card-toggle summary {
+  padding: 16px 20px; min-height: 54px; cursor: pointer;
+  font-size: 15px; font-weight: 700; color: var(--ink);
+  list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+}
+details.card-toggle summary::-webkit-details-marker { display: none; }
+details.card-toggle summary::after {
+  content: "+"; width: 28px; height: 28px; flex-shrink: 0; border-radius: var(--r-pill);
+  background: var(--red-soft); color: var(--red); display: grid; place-items: center; font-weight: 700;
+}
+details.card-toggle[open] summary::after { content: "−"; }
+.toggle-body { padding: 0 20px 18px; font-size: 14px; color: var(--muted); }
+
+/* Footer */
+footer.site-footer { padding: 40px 0; background: var(--paper-card); }
+.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; }
+.footer-meta { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.footer-links a {
+  min-height: 44px; padding: 0 4px; display: inline-flex; align-items: center;
+  font-size: 14px; font-weight: 600; text-decoration: none; color: var(--ink-2);
+}
+.footer-links a:hover { color: var(--red); }
+
+@media (max-width: 768px) {
+  :root { --gutter: 16px; }
+  .nav-links a.nav-item { display: none; }
+  details.mobile-menu { display: block; }
+  .nav-links { gap: 8px; }
+  .ig-link { min-height: 44px; padding: 0 12px; }
+  section.hero { padding: 16px 0 36px; }
+  .hero-stack { gap: 12px; }
+  .hero-copy h1 { font-size: clamp(1.85rem, 7.6vw, 2.45rem); }
+  /* Collapse hero heading once user is actively processing or inspecting a result on mobile! */
+  .hero-stack.is-active .hero-copy { display: none; }
+  .app-card { padding: 14px; border-radius: 18px; }
+  .drop-zone { padding: 26px 14px; }
+  .format-pills { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; }
+  .result-grid, .steps-layout, .proof-grid, .craft-banner, .faq-grid, .ft-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .result-top { align-items: flex-start; }
+  section.band { padding: 48px 0; }
+}
+@media (max-width: 360px) {
+  :root { --gutter: 12px; }
+  .nav-inner { gap: 8px; }
+  .brand-logo { gap: 7px; }
+  .brand-mark { width: 28px; height: 28px; }
+  .brand-wordmark strong { font-size: 15px; }
+  .brand-wordmark span { display: none; }
+  .nav-links { gap: 6px; }
+  details.mobile-menu summary { padding: 0 9px; font-size: 12px; }
+  .dp-brand img { height: 26px; }
+  .btn.nav-cta { padding: 0 10px; font-size: 12px; }
+  .format-pills { grid-template-columns: repeat(2, auto); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to uploader</a>
+
+<header class="site-nav">
+  <div class="container nav-inner">
+    <a class="brand-logo" href="#main" aria-label="SpotClean Studio home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#ffffff" stroke="#e4dfd8" />
+        <path d="M7 13V7h6M19 7h6v6M7 19v6h6" fill="none" stroke="#141313" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M19 25h6v-6M19 19l5.5 5.5" fill="none" stroke="#c41e2b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span class="brand-wordmark"><strong>SpotClean</strong><span>Studio</span></span>
+    </a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a class="nav-item" href="#how">How it works</a>
+      <a class="nav-item" href="#proof">Proof</a>
+      <a class="nav-item" href="#setup">Setup</a>
+      <a class="nav-item" href="#faq">FAQ</a>
+      <details class="mobile-menu" id="mobileMenu">
+        <summary>Menu</summary>
+        <div class="mobile-drawer">
+          <a href="#how">How it works</a>
+          <a href="#proof">Proof</a>
+          <a href="#setup">Local setup</a>
+          <a href="#faq">FAQ</a>
+        </div>
+      </details>
+      <a class="dp-brand" href="https://designpuram.netlify.app/" target="_blank" rel="noopener noreferrer" aria-label="Visit Designpuram">
+        <img src="/assets/designpuram-logo.png" width="276" height="144" alt="Designpuram" />
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero bg-canvas">
+    <div class="container">
+      <div class="hero-stack" id="heroStack">
+        <div class="hero-copy">
+          <h1>Clean watermarks <span class="accent">instantly.</span></h1>
+          <p class="lead">Drop a photo, video, or .zip pack. Removes marks with zero&nbsp;crop, ready in 1080p, 720p, or 480p.</p>
+        </div>
+
+        <div class="app-card" id="appCard">
+          <div class="sr-only" id="liveAnnouncer" aria-live="polite"></div>
+          <input type="file" id="fileInput" multiple accept=".png,.jpg,.jpeg,.webp,.bmp,.mp4,.mov,.mkv,.webm,.avi,.m4v,.zip" hidden />
+
+          <div class="err-banner" id="errBanner" role="alert">
+            <div><strong id="errTitle">Could not read file</strong><span id="errMsg"></span></div>
+            <button class="err-close" id="errClose" type="button" aria-label="Dismiss error">&times;</button>
+          </div>
+
+          <!-- STATE 1: Idle Drop Zone (button is the sole interactive target inside non-button wrapper!) -->
+          <div class="drop-zone" id="dropZone">
+            <div class="drop-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
+            <strong>Drop photo, video, or ZIP</strong>
+            <span class="sub">Starts cleaning automatically the second you drop or paste (Ctrl+V).</span>
+            <button class="btn primary" id="pickBtn" type="button">Upload files</button>
+            <div class="format-pills" aria-label="Supported formats">
+              <span class="pill">PNG / JPG</span>
+              <span class="pill">WebP / BMP</span>
+              <span class="pill">MP4 / MOV</span>
+              <span class="pill">MKV / WebM</span>
+              <span class="pill">AVI / M4V</span>
+              <span class="pill red">ZIP batch</span>
+            </div>
+          </div>
+
+          <!-- STATE 2: Processing / Error / Cancelled -->
+          <div class="proc-panel" id="procPanel" aria-live="polite">
+            <div class="ring-wrap" id="ringWrap">
+              <svg class="ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="ring-track" cx="60" cy="60" r="50" />
+                <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="50" />
+              </svg>
+              <div class="ring-pct" id="ringPct">0%</div>
+            </div>
+            <div class="proc-meta">
+              <span class="pill red" id="procKindPill">Detecting</span>
+              <h2 id="procTitle">Starting cleanup...</h2>
+              <p id="procSub">Keeping original resolution and audio</p>
+            </div>
+            <div class="linear-bar" id="linearBar"><div class="linear-fill" id="linearFill"></div></div>
+            <div class="proc-actions">
+              <button class="btn ghost" id="btnCancel" type="button">Cancel</button>
+              <button class="btn primary" id="btnRetry" type="button" style="display:none;">Try again</button>
+              <button class="btn" id="btnProcBack" type="button" style="display:none;">Upload another</button>
+            </div>
+          </div>
+
+          <!-- STATE 3: Result View -->
+          <div class="result-panel" id="resultPanel">
+            <div class="result-top">
+              <div class="result-title">
+                <div class="fname-wrap" id="resNameWrap">
+                  <span class="fname-base" id="resNameBase">Cleaned file</span><span class="fname-ext" id="resNameExt"></span>
+                </div>
+                <span class="meta" id="resMeta">Zero crop verified</span>
+              </div>
+              <span class="pill green" id="resBadge">Cleaned</span>
+            </div>
+
+            <div class="result-grid">
+              <div>
+                <div id="visualCompareWrap">
+                  <div class="preview-head">
+                    <span id="cornerNote">Zoomed corner preview</span>
+                    <div class="seg-tabs" id="viewTabs" role="group" aria-label="Preview view">
+                      <button class="seg-btn active" data-view="zoom" type="button">Zoom</button>
+                      <button class="seg-btn" data-view="full" type="button">Full</button>
+                    </div>
+                  </div>
+                  <div class="result-preview" id="resPreview">
+                    <img id="resBefore" draggable="false" width="640" height="400" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" alt="Original before cleanup" />
+                    <img class="wipe-after" id="resAfter" draggable="false" width="640" height="400" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" alt="Cleaned result" />
+                    <video id="resVideo" controls playsinline style="display:none;"></video>
+                    <div class="wipe-line" id="resLine"><div class="wipe-handle" aria-hidden="true">&#8596;</div></div>
+                    <span class="wipe-tag l" id="resTagL">Before</span>
+                    <span class="wipe-tag r" id="resTagR">After</span>
+                  </div>
+                  <input class="styled-range" type="range" id="resSlider" min="0" max="100" value="50" aria-label="Before and after slider" />
+                </div>
+
+                <!-- Dedicated ZIP summary replaces fake slider -->
+                <div class="zip-summary" id="zipSummary">
+                  <div class="zip-stats" id="zipStats"></div>
+                  <ul class="zip-files" id="zipFiles"></ul>
+                  <div class="zip-fail" id="zipFail"></div>
+                </div>
+              </div>
+
+              <div class="dl-box">
+                <h3>Download cleaned file</h3>
+                <div class="quality-grid" id="qualityGrid"></div>
+                <div class="dl-status" id="dlStatus" role="status"></div>
+                <div class="result-actions">
+                  <button class="btn" id="btnAddMore" type="button">Upload another</button>
+                  <button class="btn ghost" id="btnOpenFolder" type="button" style="display:none;">Open folder</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Multi-file Batch Queue -->
+          <div class="batch-list" id="batchList" aria-label="Uploaded batch queue">
+            <div class="batch-head">
+              <span id="batchCount">Queue</span>
+              <button class="btn dark" id="btnDownloadAll" type="button" style="min-height:36px;padding:0 12px;font-size:12px;display:none;">Download all (ZIP)</button>
+            </div>
+            <div id="batchRows" style="display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+
+          <!-- Optional Manual Fine-Tuning -->
+          <details class="finetune" id="finetuneBox" style="display:none;">
+            <summary>
+              <span>Adjust corner or mark manually</span>
+              <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+            </summary>
+            <div class="ft-body">
+              <canvas id="manualCanvas" width="640" height="360" aria-label="Manual logo box selection canvas"></canvas>
+              <div class="ft-controls">
+                <div class="corners" id="cornerBtns" role="group" aria-label="Target corner">
+                  <button class="cbtn active" data-corner="br" type="button">BR</button>
+                  <button class="cbtn" data-corner="bl" type="button">BL</button>
+                  <button class="cbtn" data-corner="tr" type="button">TR</button>
+                  <button class="cbtn" data-corner="tl" type="button">TL</button>
+                  <button class="cbtn" data-corner="full" type="button">Full</button>
+                </div>
+                <span class="sub" id="manualHint" style="font-size:12px;color:var(--muted);">Drag on the preview with mouse or touch to cover any custom mark.</span>
+                <div class="ft-field">
+                  <label for="selMethod">Cleanup style</label>
+                  <select id="selMethod">
+                    <option value="auto">Auto clean (recommended)</option>
+                    <option value="reverse_alpha">Best for faint translucent stars</option>
+                    <option value="inpaint_telea">Texture patch (custom box)</option>
+                    <option value="inpaint_ns">Smooth backdrop fill</option>
+                  </select>
+                </div>
+                <label class="chk"><input type="checkbox" id="chkGrain" checked /> Keep natural background grain</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn dark" id="btnRerun" type="button">Re-clean now</button>
+                  <button class="btn ghost" id="btnResetBox" type="button" style="display:none;">Clear custom box</button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="hero-credit">
+          <span class="privacy-line" id="privacyLine">Runs locally on this device. Zero cloud uploads.</span>
+          <a class="ig-link" href="https://www.instagram.com/designpuram/" target="_blank" rel="noopener noreferrer" aria-label="Follow @designpuram on Instagram">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+            </svg>
+            <span>@designpuram</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="band" id="how">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Three steps, zero guesswork</h2>
+        <p>Built for phone or desktop so anyone can drop a file and save a spotless copy.</p>
+      </div>
+      <div class="steps-layout">
+        <div class="steps-cards">
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <div>
+              <h3>Upload photo, video, or ZIP</h3>
+              <p>Format detection starts cleanup right away with live percentage progress.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <div>
+              <h3>Remove marks without cropping</h3>
+              <p>Multiple sweeps lift faint stars and Veo corner text while skipping blank frames.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-num">03</div>
+            <div>
+              <h3>Pick your resolution and save</h3>
+              <p>Download Original, 1080p, 720p, or 480p with aspect ratio locked for 16:9 and 9:16.</p>
+            </div>
+          </div>
+        </div>
+        <figure class="media-card">
+          <img src="/assets/optical_strip.jpg" width="1152" height="864" alt="Matte black camera lens ring resting on archival white paper sheets with a red ribbon marker" loading="lazy" />
+          <figcaption>Preserves original sharpness across landscape videos and vertical Reels or Shorts.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- REAL BEFORE/AFTER PROOF (default 67% bisects the actual star!) -->
+  <section class="band bg-dots" id="proof">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Real unretouched proof</h2>
+        <p>Drag the red divider right across the corner mark from a real 1344x756 source frame.</p>
+      </div>
+      <div class="proof-grid">
+        <div class="proof-wipe-card">
+          <div class="wipe-frame" id="proofFrame">
+            <img draggable="false" src="/assets/proof_before.png" width="1152" height="648" alt="Original bottom right frame corner showing a translucent sparkle watermark" loading="lazy" />
+            <img class="wipe-after" id="proofAfterImg" draggable="false" width="1152" height="648" src="/assets/proof_after.png" alt="Cleaned bottom right frame corner after watermark removal" loading="lazy" style="clip-path:inset(0 0 0 67%);" />
+            <div class="wipe-line" id="proofLine" style="left:67%;"><div class="wipe-handle" aria-hidden="true">&#8596;</div></div>
+            <span class="wipe-tag l">Before</span>
+            <span class="wipe-tag r">After</span>
+          </div>
+          <input class="styled-range" type="range" id="proofSlider" min="0" max="100" value="67" aria-label="Proof comparison slider" />
+        </div>
+        <div class="proof-points">
+          <div class="point-card">
+            <strong>Zero crop, zero stretch</strong>
+            <p>Framing, frame count, and original soundtracks stay intact from source to download.</p>
+          </div>
+          <div class="point-card">
+            <strong>Safe video saving</strong>
+            <p>Writes to a temporary MP4 first so interrupted runs never corrupt your output video.</p>
+          </div>
+          <div class="point-card">
+            <strong>Batch ZIP ready</strong>
+            <p>Upload zipped photo and video folders and download one clean pack at your chosen size.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="craft-banner">
+        <img src="/assets/hero_studio.jpg" width="1344" height="756" alt="Optical black loupe and glass triangular prism casting a vermilion red light beam on white drafting paper" loading="lazy" />
+        <div>
+          <h3>Optical math, not blurry patches.</h3>
+          <p>Reverse blending subtracts translucent corner overlays cleanly and smooths only the outer edge, keeping fabric, skin, and film grain intact.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOCAL SETUP (Balanced OS Tabs + Copy Buttons) -->
+  <section class="band" id="setup">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Run locally in one command</h2>
+        <p>Clone or copy the <strong>watermark_remover_app</strong> folder, run setup once, then launch with <strong>run-watermark</strong>.</p>
+      </div>
+      <div class="setup-panel">
+        <div class="os-tabs" role="tablist" aria-label="Operating system setup">
+          <button class="os-tab active" data-os="win" role="tab" aria-selected="true" type="button">Windows (PowerShell)</button>
+          <button class="os-tab" data-os="mac" role="tab" aria-selected="false" type="button">macOS &amp; Linux</button>
+        </div>
+        <div id="osWin">
+          <div class="cmd-box">
+<pre class="cmd" id="cmdWin">cd watermark_remover_app
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
+run-watermark</pre>
+            <button class="copy-btn" data-copy="cmdWin" type="button">Copy</button>
+          </div>
+          <p style="margin-top:10px;font-size:13px;color:var(--muted);">Installs Python packages locally, checks FFmpeg, and registers the global <strong>run-watermark</strong> command.</p>
+        </div>
+        <div id="osMac" hidden>
+          <div class="cmd-box">
+<pre class="cmd" id="cmdMac">cd watermark_remover_app
+chmod +x setup.sh &amp;&amp; ./setup.sh
+run-watermark</pre>
+            <button class="copy-btn" data-copy="cmdMac" type="button">Copy</button>
+          </div>
+          <p style="margin-top:10px;font-size:13px;color:var(--muted);">Sets up a virtual environment, checks FFmpeg, and adds <strong>run-watermark</strong> to your shell path.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BALANCED 2-COLUMN FAQ -->
+  <section class="band bg-canvas" id="faq">
+    <div class="container faq-grid">
+      <div>
+        <h2 style="font-size:clamp(1.75rem,3.4vw,2.5rem);font-weight:800;letter-spacing:-0.03em;line-height:1.08;">Frequently asked questions</h2>
+        <p style="margin-top:10px;color:var(--muted);max-width:34ch;">Clear answers about quality, ZIP packs, privacy, and supported marks.</p>
+      </div>
+      <div class="faq-list">
+        <details class="card-toggle" open>
+          <summary>Does SpotClean crop my photo or video?</summary>
+          <div class="toggle-body">No. SpotClean un-blends corner marks and polishes only the thin outer edge to keep original framing and sound intact.</div>
+        </details>
+        <details class="card-toggle">
+          <summary>Can I upload a ZIP containing multiple images and videos?</summary>
+          <div class="toggle-body">Yes. Drop any ZIP archive and SpotClean cleans every supported photo and video inside, displays live overall percentage progress, and packs them into a clean ZIP download.</div>
+        </details>
+        <details class="card-toggle">
+          <summary>Which download resolutions are available?</summary>
+          <div class="toggle-body">You can download Original quality, 1080p, 720p, or 480p with aspect ratio locked for both landscape videos and vertical Reels or Shorts.</div>
+        </details>
+        <details class="card-toggle">
+          <summary>Are my files uploaded to a third-party cloud server?</summary>
+          <div class="toggle-body">No. SpotClean Studio runs locally on this machine with zero external uploads, zero tracking, and even self-hosted fonts.</div>
+        </details>
+        <details class="card-toggle">
+          <summary>Does it remove moving stars and Veo corner text?</summary>
+          <div class="toggle-body">Yes. Multi-sweep tracking clears primary, secondary, and bottom-band stars, skips star-free frames to prevent dark ghosts, and removes tiny static Veo corner text.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <a class="brand-logo" href="#main">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#ffffff" stroke="#e4dfd8" />
+          <path d="M7 13V7h6M19 7h6v6M7 19v6h6" fill="none" stroke="#141313" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M19 25h6v-6M19 19l5.5 5.5" fill="none" stroke="#c41e2b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="brand-wordmark"><strong>SpotClean</strong><span>Studio</span></span>
+      </a>
+      <p class="footer-meta">v2.1.0, local zero-crop cleanup by <a href="https://designpuram.netlify.app/" target="_blank" rel="noopener noreferrer">Designpuram</a>. Originals remain untouched.</p>
+    </div>
+    <nav class="footer-links" aria-label="Footer navigation">
+      <a href="#main">Upload</a>
+      <a href="#how">How it works</a>
+      <a href="#proof">Proof</a>
+      <a href="#setup">Setup</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://www.instagram.com/designpuram/" target="_blank" rel="noopener noreferrer" style="color:var(--red);">@designpuram</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const RING_CIRC = 314.16;
+const IMG_EXTS = ['.png', '.jpg', '.jpeg', '.webp', '.bmp'];
+const VID_EXTS = ['.mp4', '.mov', '.mkv', '.webm', '.avi', '.m4v'];
+const ZIP_EXTS = ['.zip'];
+const STORAGE_KEY = 'spotclean_queue_v2';
+
+const state = {
+  items: [], // { asset, job, cfg: { corner, method, grain, manualBox }, viewMode: 'zoom'|'full', upPct: 0, failCount: 0 }
+  activeId: null,
+  pollTimer: null,
+  isLocal: true,
+  inFlightUploads: 0,
+  lastCanvasAid: null,
+  dragStart: null,
+  curImg: null,
+};
+
+function fmtBytes(b) {
+  if (!b) return '';
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+  return (b / 1048576).toFixed(2) + ' MB';
+}
+function splitName(name) {
+  const m = String(name || 'file').match(/^(.*?)(\.[^.]+)?$/);
+  return { base: m?.[1] || name, ext: m?.[2] || '' };
+}
+function extOf(name) {
+  const i = String(name || '').lastIndexOf('.');
+  return i >= 0 ? name.slice(i).toLowerCase() : '';
+}
+function detectKind(file) {
+  const ext = extOf(file.name);
+  if (ZIP_EXTS.includes(ext)) return 'zip';
+  if (VID_EXTS.includes(ext) || (file.type && file.type.startsWith('video/'))) return 'video';
+  if (IMG_EXTS.includes(ext) || (file.type && file.type.startsWith('image/'))) return 'image';
+  return 'unknown';
+}
+function kindLabel(k) {
+  if (k === 'zip') return 'ZIP Pack';
+  if (k === 'video') return 'Video';
+  return 'Photo';
+}
+function activeItem() { return state.items.find(x => x.asset.id === state.activeId) || null; }
+function announce(msg) { $('liveAnnouncer').textContent = msg; }
+
+function showError(title, msg) {
+  $('errTitle').textContent = title;
+  $('errMsg').textContent = msg;
+  $('errBanner').classList.add('show');
+  announce(title + ': ' + msg);
+}
+function clearError() { $('errBanner').classList.remove('show'); }
+$('errClose').onclick = clearError;
+
+function saveSession() {
+  try {
+    const slim = state.items
+      .filter(it => it.asset?.id && !String(it.asset.id).startsWith('tmp_'))
+      .map(it => ({ aid: it.asset.id, jid: it.job?.id || null, cfg: it.cfg }));
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ activeId: state.activeId, items: slim }));
+  } catch {}
+}
+
+// Fetch server capability info (loopback Open folder toggle + unified extensions)
+fetch('/api/health').then(r => r.json()).then(h => {
+  state.isLocal = h.is_local !== false;
+  if (state.isLocal) {
+    $('privacyLine').textContent = 'Running locally on this computer. Zero cloud uploads.';
+  } else {
+    $('privacyLine').textContent = 'Connected on your local network. Zero third-party cloud uploads.';
+  }
+}).catch(() => {});
+
+window.addEventListener('beforeunload', (e) => {
+  if (state.inFlightUploads > 0) { e.preventDefault(); e.returnValue = ''; }
+});
+
+function setProgressVisual(pct, title, sub, kind) {
+  const p = Math.max(0, Math.min(100, Number(pct) || 0));
+  $('ringPct').textContent = Math.round(p) + '%';
+  $('ringFill').style.strokeDashoffset = (RING_CIRC * (1 - p / 100)).toFixed(2);
+  $('linearFill').style.transform = `scaleX(${(p / 100).toFixed(4)})`;
+  if (title) $('procTitle').textContent = title;
+  if (sub !== undefined) $('procSub').textContent = sub;
+  if (kind) $('procKindPill').textContent = kindLabel(kind);
+}
+
+// In-place DOM patching for batch list (zero flicker & safe textContent!)
+function syncBatchList() {
+  const wrap = $('batchList');
+  const rows = $('batchRows');
+  if (state.items.length <= 1) {
+    wrap.classList.remove('show');
+    rows.textContent = '';
+    return;
+  }
+  wrap.classList.add('show');
+  const doneCount = state.items.filter(x => x.job?.status === 'done').length;
+  $('batchCount').textContent = `Queue (${doneCount}/${state.items.length} ready)`;
+  $('btnDownloadAll').style.display = doneCount >= 2 ? 'inline-flex' : 'none';
+
+  const keepIds = new Set(state.items.map(x => x.asset.id));
+  [...rows.children].forEach(el => { if (!keepIds.has(el.dataset.id)) el.remove(); });
+
+  state.items.forEach((it, idx) => {
+    let el = rows.querySelector(`[data-id="${CSS.escape(it.asset.id)}"]`);
+    if (!el) {
+      el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'batch-row';
+      el.dataset.id = it.asset.id;
+
+      const th = document.createElement(it.asset.frame0_url ? 'img' : 'div');
+      th.className = 'batch-thumb';
+      if (it.asset.frame0_url) { th.src = it.asset.frame0_url; th.alt = ''; }
+      else { th.style.cssText = 'display:grid;place-items:center;color:#faf9f7;font-size:10px;font-weight:700;'; th.textContent = it.asset.kind === 'zip' ? 'ZIP' : '...'; }
+
+      const mid = document.createElement('div');
+      mid.style.minWidth = '0';
+      const nm = document.createElement('div'); nm.className = 'batch-name';
+      const sb = document.createElement('div'); sb.className = 'batch-sub';
+      mid.append(nm, sb);
+
+      const bd = document.createElement('span'); bd.className = 'pill num';
+      el.append(th, mid, bd);
+      el.onclick = () => { if (!String(it.asset.id).startsWith('tmp_')) showItem(it.asset.id); };
+      rows.appendChild(el);
+    }
+    if (rows.children[idx] !== el) rows.insertBefore(el, rows.children[idx] || null);
+    el.classList.toggle('active', it.asset.id === state.activeId);
+
+    const nm = el.querySelector('.batch-name');
+    const sb = el.querySelector('.batch-sub');
+    const bd = el.querySelector('.pill');
+    nm.textContent = it.asset.name;
+    const meta = it.asset.kind === 'zip'
+      ? `${it.asset.zip_stats?.total || 0} files`
+      : (it.asset.width ? `${it.asset.width}x${it.asset.height}` : 'Uploading');
+    sb.textContent = `${kindLabel(it.asset.kind)}, ${meta}`;
+
+    const st = it.job?.status || 'running';
+    if (st === 'done') { bd.className = 'pill green num'; bd.textContent = 'Ready'; }
+    else if (st === 'error') { bd.className = 'pill red'; bd.textContent = 'Failed'; }
+    else if (st === 'cancelled') { bd.className = 'pill amber'; bd.textContent = 'Stopped'; }
+    else { bd.className = 'pill red num'; bd.textContent = `${Math.round(it.job?.pct || it.upPct || 0)}%`; }
+  });
+}
+
+function buildQualityButtons(it) {
+  const grid = $('qualityGrid');
+  grid.textContent = '';
+  const r = it.job.result || {};
+  const list = r.qualities || [
+    { q: 'original', label: 'Original', dims: r.width ? `${r.width}x${r.height}` : 'Source size', upscale: false },
+    { q: '1080', label: '1080p', dims: '1080p', upscale: false },
+    { q: '720', label: '720p', dims: '720p', upscale: false },
+    { q: '480', label: '480p', dims: '480p', upscale: false },
+  ];
+  list.forEach((opt) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'qbtn' + (opt.q === 'original' ? ' primary-q' : '');
+    btn.dataset.q = opt.q;
+
+    const top = document.createElement('div');
+    top.className = 'qbtn-top';
+    const b = document.createElement('b');
+    b.textContent = opt.label;
+    top.appendChild(b);
+
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('width', '15'); icon.setAttribute('height', '15'); icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('fill', 'none'); icon.setAttribute('stroke', 'currentColor');
+    icon.setAttribute('stroke-width', '2.2'); icon.setAttribute('stroke-linecap', 'round'); icon.setAttribute('stroke-linejoin', 'round');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML = '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>';
+    top.appendChild(icon);
+
+    const sm = document.createElement('small');
+    if (opt.q === 'original' && r.out_bytes) {
+      sm.textContent = `${opt.dims}, ${fmtBytes(r.out_bytes)}`;
+    } else if (opt.upscale) {
+      sm.textContent = `${opt.dims} (upscaled)`;
+    } else if (it.asset.kind === 'image') {
+      sm.textContent = `${opt.dims} image`;
+    } else {
+      sm.textContent = opt.dims;
+    }
+
+    btn.append(top, sm);
+    btn.onclick = () => triggerQualityDownload(it, opt, btn);
+    grid.appendChild(btn);
+  });
+}
+
+// Locked /api/prepare + native streaming <a download> (zero resp.blob() RAM buffering!)
+async function triggerQualityDownload(it, opt, btn) {
+  const all = [...$('qualityGrid').querySelectorAll('.qbtn')];
+  all.forEach(x => x.disabled = true);
+  $('dlStatus').textContent = opt.q === 'original' ? 'Preparing download...' : `Preparing ${opt.label} (${opt.dims})...`;
+  try {
+    const resp = await fetch('/api/prepare', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ job_id: it.job.id, quality: opt.q }),
+    });
+    const d = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      showError('Download failed', d.error || 'Could not prepare this resolution.');
+      $('dlStatus').textContent = '';
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = d.url;
+    a.download = d.filename || it.job.out_name || 'cleaned';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    $('dlStatus').textContent = `Download started: ${d.filename} (${fmtBytes(d.bytes)})`;
+    announce(`Download started for ${d.filename}`);
+  } catch (err) {
+    showError('Download failed', 'Lost connection to the local server. Check that SpotClean is running.');
+    $('dlStatus').textContent = '';
+  } finally {
+    all.forEach(x => x.disabled = false);
+  }
+}
+
+function updateResultVisual(it) {
+  const a = it.asset, r = it.job.result || {};
+  const isZip = a.kind === 'zip';
+  $('visualCompareWrap').style.display = isZip ? 'none' : 'block';
+  $('zipSummary').classList.toggle('show', isZip);
+
+  if (isZip) {
+    $('zipStats').textContent = '';
+    const mk = (cls, txt) => { const s = document.createElement('span'); s.className = 'pill ' + cls; s.textContent = txt; return s; };
+    $('zipStats').append(
+      mk('green', `${r.images_cleaned || 0} photos cleaned`),
+      mk('green', `${r.videos_cleaned || 0} videos cleaned`),
+    );
+    if (r.failed_items?.length) $('zipStats').append(mk('amber', `${r.failed_items.length} skipped`));
+    const ul = $('zipFiles'); ul.textContent = '';
+    (r.members_cleaned || []).forEach(n => { const li = document.createElement('li'); li.textContent = n; ul.appendChild(li); });
+    $('zipFail').textContent = r.failed_items?.length ? `Skipped: ${r.failed_items.join(' | ')}` : '';
+    return;
+  }
+
+  const mode = it.viewMode || 'zoom';
+  $('viewTabs').querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.view === mode));
+  const vidEl = $('resVideo'), imgB = $('resBefore'), imgA = $('resAfter');
+  const preview = $('resPreview');
+
+  if (mode === 'full' && a.kind === 'video') {
+    preview.classList.add('contain-mode', 'video-mode');
+    imgB.style.display = 'none'; imgA.style.display = 'none';
+    $('resLine').style.display = 'none'; $('resTagL').style.display = 'none'; $('resTagR').style.display = 'none';
+    $('resSlider').style.display = 'none';
+    vidEl.style.display = 'block';
+    const wantSrc = `/media/out/${it.job.id}?q=original`;
+    if (vidEl.getAttribute('src') !== wantSrc) vidEl.src = wantSrc;
+    $('cornerNote').textContent = 'Full cleaned video (with audio)';
+  } else {
+    preview.classList.remove('video-mode');
+    vidEl.pause(); vidEl.style.display = 'none';
+    imgB.style.display = 'block'; imgA.style.display = 'block';
+    $('resLine').style.display = 'block'; $('resTagL').style.display = 'block'; $('resTagR').style.display = 'block';
+    $('resSlider').style.display = 'block';
+    if (mode === 'full' && r.full_before_url && r.full_after_url) {
+      preview.classList.add('contain-mode');
+      imgB.src = r.full_before_url; imgA.src = r.full_after_url;
+      $('cornerNote').textContent = 'Full image comparison';
+    } else {
+      preview.classList.remove('contain-mode');
+      imgB.src = r.zoom?.before_url || a.frame0_url;
+      imgA.src = r.zoom?.after_url || a.frame0_url;
+      const cl = r.zoom?.corner_label || 'Corner';
+      $('cornerNote').textContent = `${cl} zoom`;
+    }
+  }
+}
+
+function showItem(aid) {
+  state.activeId = aid;
+  const it = activeItem();
+  $('heroStack').classList.toggle('is-active', !!it);
+
+  if (!it) {
+    $('dropZone').style.display = 'flex';
+    $('procPanel').classList.remove('show');
+    $('resultPanel').classList.remove('show');
+    $('finetuneBox').style.display = 'none';
+    syncBatchList();
+    saveSession();
+    return;
+  }
+
+  const a = it.asset, j = it.job;
+  $('dropZone').style.display = 'none';
+  $('finetuneBox').style.display = a.kind === 'zip' ? 'none' : 'block';
+  syncFineTuneControls(it);
+
+  if (j?.status === 'done') {
+    $('procPanel').classList.remove('show');
+    $('resultPanel').classList.add('show');
+    const sp = splitName(a.name);
+    $('resNameBase').textContent = sp.base;
+    $('resNameExt').textContent = sp.ext;
+
+    const r = j.result || {};
+    const badge = $('resBadge');
+    if (a.kind === 'zip') {
+      const fails = r.failed_items?.length || 0;
+      badge.className = fails ? 'pill amber' : 'pill green';
+      badge.textContent = fails ? `${r.frames} of ${r.total_input} cleaned` : `Cleaned ${r.frames} files`;
+      $('resMeta').textContent = `${r.images_cleaned || 0} photos, ${r.videos_cleaned || 0} videos (${fmtBytes(r.out_bytes)})`;
+    } else if (a.kind === 'video') {
+      const notes = [`${r.width}x${r.height}`, `${r.frames} frames`];
+      if (r.veo_text_removed) notes.push('Veo text removed');
+      if (r.skipped_clean_frames > 0) notes.push(`${r.skipped_clean_frames} clean frames untouched`);
+      $('resMeta').textContent = `${notes.join(', ')} (${fmtBytes(r.out_bytes)})`;
+      if (r.locked_hits === 0 && !r.veo_text_removed) {
+        badge.className = 'pill'; badge.textContent = 'No mark detected';
+      } else {
+        badge.className = 'pill green'; badge.textContent = 'Cleaned';
+      }
+    } else {
+      const rec = r.recursive || {};
+      const hits = rec.hits?.length || 0;
+      $('resMeta').textContent = `${r.width}x${r.height}, ${rec.passes || 1} sweep${(rec.passes || 1) === 1 ? '' : 's'} (${fmtBytes(r.out_bytes)})`;
+      if (hits === 0) { badge.className = 'pill'; badge.textContent = 'No mark detected'; }
+      else if (rec.converged === false) { badge.className = 'pill amber'; badge.textContent = 'Check corner'; }
+      else { badge.className = 'pill green'; badge.textContent = 'Cleaned'; }
+    }
+
+    $('btnOpenFolder').style.display = state.isLocal ? 'inline-flex' : 'none';
+    updateResultVisual(it);
+    buildQualityButtons(it);
+    $('dlStatus').textContent = '';
+  } else if (j?.status === 'error' || j?.status === 'cancelled') {
+    $('resultPanel').classList.remove('show');
+    $('procPanel').classList.add('show');
+    $('ringWrap').style.display = 'none';
+    $('linearBar').style.display = 'none';
+    $('btnCancel').style.display = 'none';
+    $('btnRetry').style.display = 'inline-flex';
+    $('btnProcBack').style.display = 'inline-flex';
+    if (j.status === 'cancelled') {
+      $('procKindPill').className = 'pill amber';
+      $('procKindPill').textContent = 'Stopped';
+      $('procTitle').textContent = 'Cleanup cancelled';
+      $('procSub').textContent = 'Your original file was not changed.';
+    } else {
+      $('procKindPill').className = 'pill red';
+      $('procKindPill').textContent = 'Error';
+      $('procTitle').textContent = 'Could not clean file';
+      $('procSub').textContent = j.error || 'Please try again or choose another file.';
+    }
+  } else {
+    $('resultPanel').classList.remove('show');
+    $('procPanel').classList.add('show');
+    $('ringWrap').style.display = 'block';
+    $('linearBar').style.display = 'block';
+    $('btnCancel').style.display = a.kind === 'image' ? 'none' : 'inline-flex';
+    $('btnCancel').disabled = !!j?.cancelling;
+    $('btnCancel').textContent = j?.cancelling ? 'Cancelling...' : 'Cancel';
+    $('btnRetry').style.display = 'none';
+    $('btnProcBack').style.display = 'none';
+    $('procKindPill').className = 'pill red';
+    const sub = j?.stage
+      ? (j.current_file ? `${j.stage}: ${j.current_file}` : j.stage)
+      : (j?.eta_s > 0 ? `${j.frame || 0}/${j.total || 1} frames, ~${j.eta_s}s left` : 'Keeping original resolution and audio');
+    setProgressVisual(j?.pct || it.upPct || 4, `Cleaning ${kindLabel(a.kind).toLowerCase()}...`, sub, a.kind);
+  }
+  syncBatchList();
+  saveSession();
+}
+
+// Per-item fine-tune state (fixes F13 global leak!)
+function syncFineTuneControls(it) {
+  const cfg = it.cfg || { corner: 'br', method: 'auto', grain: true, manualBox: null };
+  it.cfg = cfg;
+  $('cornerBtns').querySelectorAll('.cbtn').forEach(b => {
+    b.classList.toggle('active', b.dataset.corner === cfg.corner);
+    b.disabled = !!cfg.manualBox;
+  });
+  $('selMethod').value = cfg.method;
+  $('chkGrain').checked = cfg.grain;
+  $('btnResetBox').style.display = cfg.manualBox ? 'inline-flex' : 'none';
+  $('manualHint').textContent = cfg.manualBox
+    ? 'Custom box active (corner selector paused). Drag again to adjust.'
+    : 'Drag on the preview with mouse or touch to cover any custom mark.';
+  if ($('finetuneBox').open && it.asset.kind !== 'zip' && it.asset.frame0_url) {
+    loadManualCanvas(it.asset.id, it.asset.frame0_url, it.asset.detected, cfg);
+  }
+}
+
+$('finetuneBox').addEventListener('toggle', () => {
+  const it = activeItem();
+  if ($('finetuneBox').open && it && it.asset.kind !== 'zip' && it.asset.frame0_url) {
+    loadManualCanvas(it.asset.id, it.asset.frame0_url, it.asset.detected, it.cfg);
+  }
+});
+
+// Upload WITHOUT hijacking active result view on 2nd file (fixes F11!)
+function uploadAndAutoClean(file) {
+  return new Promise((resolve) => {
+    clearError();
+    const kind = detectKind(file);
+    if (kind === 'unknown') {
+      showError('Unsupported file', `${file.name} is not a supported photo, video, or ZIP archive.`);
+      return resolve();
+    }
+    const tmpId = 'tmp_' + Math.random().toString(36).slice(2, 8);
+    const entry = {
+      asset: { id: tmpId, name: file.name, kind, width: 0, height: 0, frame0_url: '' },
+      job: { id: null, status: 'running', pct: 2, stage: 'Uploading locally' },
+      cfg: { corner: 'br', method: 'auto', grain: true, manualBox: null },
+      viewMode: 'zoom', upPct: 2, failCount: 0,
+    };
+    state.items.unshift(entry);
+    if (!state.activeId) { state.activeId = tmpId; showItem(tmpId); }
+    else syncBatchList();
+
+    state.inFlightUploads++;
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/upload', true);
+    xhr.setRequestHeader('X-Filename', encodeURIComponent(file.name));
+    xhr.upload.onprogress = (ev) => {
+      if (ev.lengthComputable) {
+        const upPct = Math.max(2, Math.min(12, Math.round((ev.loaded / ev.total) * 12)));
+        entry.upPct = upPct;
+        entry.job.pct = upPct;
+        if (state.activeId === entry.asset.id) {
+          setProgressVisual(upPct, `Uploading ${file.name}...`, `${Math.round(ev.loaded / ev.total * 100)}% loaded`, kind);
+        }
+        syncBatchList();
+      }
+    };
+    xhr.onload = async () => {
+      state.inFlightUploads = Math.max(0, state.inFlightUploads - 1);
+      let data = {};
+      try { data = JSON.parse(xhr.responseText || '{}'); } catch {}
+      if (xhr.status < 200 || xhr.status >= 300) {
+        state.items = state.items.filter(x => x !== entry);
+        if (state.activeId === tmpId) state.activeId = state.items[0]?.asset.id || null;
+        showError('Upload failed', data.error || 'Could not process this file.');
+        showItem(state.activeId);
+        return resolve();
+      }
+      const wasActive = (state.activeId === tmpId);
+      entry.asset = data;
+      if (wasActive) state.activeId = data.id;
+
+      try {
+        const resp = await fetch('/api/process', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            asset_id: data.id, corner: entry.cfg.corner, method: entry.cfg.method,
+            track_mode: 'auto_recursive', grain: entry.cfg.grain, crf: 14, max_passes: 6,
+          }),
+        });
+        const jd = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(jd.error || 'Could not start cleanup.');
+        entry.job = { id: jd.job_id, status: 'running', pct: 10, stage: 'Starting cleanup' };
+        startPolling();
+      } catch (err) {
+        entry.job = { status: 'error', error: err.message || 'Server did not start cleanup.' };
+      }
+      if (wasActive) showItem(state.activeId);
+      else syncBatchList();
+      saveSession();
+      resolve();
+    };
+    xhr.onerror = () => {
+      state.inFlightUploads = Math.max(0, state.inFlightUploads - 1);
+      state.items = state.items.filter(x => x !== entry);
+      if (state.activeId === tmpId) state.activeId = state.items[0]?.asset.id || null;
+      showError('Connection lost', 'Could not reach the local SpotClean server.');
+      showItem(state.activeId);
+      resolve();
+    };
+    xhr.send(file);
+  });
+}
+
+async function handleFiles(files) {
+  const arr = [...(files || [])];
+  for (const f of arr) await uploadAndAutoClean(f);
+}
+
+// Resilient polling with try/catch, 404 stop, and backoff (fixes F10!)
+function startPolling() {
+  if (state.pollTimer) return;
+  const tick = async () => {
+    let any = false;
+    let hadTransient = false;
+    for (const it of state.items) {
+      if (!it.job?.id || it.job.status !== 'running') continue;
+      any = true;
+      try {
+        const resp = await fetch('/api/job/' + it.job.id);
+        if (resp.status === 404) {
+          it.job = { ...it.job, status: 'error', error: 'Local server restarted while cleaning. Please upload this file again.' };
+          if (it.asset.id === state.activeId) showItem(it.asset.id);
+          continue;
+        }
+        if (!resp.ok) { hadTransient = true; it.failCount = (it.failCount || 0) + 1; continue; }
+        it.failCount = 0;
+        const nextJob = await resp.json();
+        const prevStatus = it.job.status;
+        it.job = nextJob;
+        if (nextJob.status === 'done' && prevStatus !== 'done') {
+          announce(`${it.asset.name} is cleaned and ready to download.`);
+          if (it.asset.id === state.activeId) showItem(it.asset.id);
+        } else if (nextJob.status === 'error' || nextJob.status === 'cancelled') {
+          if (it.asset.id === state.activeId) showItem(it.asset.id);
+        } else if (it.asset.id === state.activeId) {
+          const sub = nextJob.stage
+            ? (nextJob.current_file ? `${nextJob.stage}: ${nextJob.current_file}` : nextJob.stage)
+            : (nextJob.eta_s > 0 ? `${nextJob.frame || 0}/${nextJob.total || 1} frames, ~${nextJob.eta_s}s left` : 'Keeping original resolution and audio');
+          setProgressVisual(nextJob.pct || 4, `Cleaning ${kindLabel(it.asset.kind).toLowerCase()}...`, sub, it.asset.kind);
+        }
+      } catch {
+        hadTransient = true;
+        it.failCount = (it.failCount || 0) + 1;
+        if (it.failCount >= 5) {
+          it.job = { ...it.job, status: 'error', error: 'Lost connection to SpotClean server. Restart it and try again.' };
+          if (it.asset.id === state.activeId) showItem(it.asset.id);
+        }
+      }
+    }
+    syncBatchList();
+    saveSession();
+    if (any) {
+      state.pollTimer = setTimeout(tick, hadTransient ? 1200 : 350);
+    } else {
+      state.pollTimer = null;
+    }
+  };
+  state.pollTimer = setTimeout(tick, 320);
+}
+
+// Rehydrate queue from sessionStorage on page refresh (fixes F27!)
+async function rehydrateSession() {
+  try {
+    const raw = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || 'null');
+    if (!raw?.items?.length) return;
+    const assetsRes = await fetch('/api/assets').then(r => r.ok ? r.json() : { assets: [] });
+    const byId = new Map((assetsRes.assets || []).map(a => [a.id, a]));
+    for (const saved of raw.items) {
+      const a = byId.get(saved.aid);
+      if (!a) continue;
+      let j = null;
+      if (saved.jid) {
+        const jr = await fetch('/api/job/' + saved.jid);
+        if (jr.ok) j = await jr.json();
+      }
+      if (j) state.items.push({ asset: a, job: j, cfg: saved.cfg || { corner: 'br', method: 'auto', grain: true, manualBox: null }, viewMode: 'zoom', upPct: 0, failCount: 0 });
+    }
+    if (state.items.length > 0) {
+      const pick = state.items.find(x => x.asset.id === raw.activeId) || state.items[0];
+      showItem(pick.asset.id);
+      if (state.items.some(x => x.job?.status === 'running')) startPolling();
+    }
+  } catch {}
+}
+
+// Synchronous picker trigger (fixes iOS Safari F8!)
+const openPicker = () => $('fileInput').click();
+$('pickBtn').onclick = (e) => { e.stopPropagation(); openPicker(); };
+$('dropZone').onclick = (e) => { if (e.target.closest('button')) return; openPicker(); };
+$('btnAddMore').onclick = openPicker;
+$('btnProcBack').onclick = () => {
+  const cur = activeItem();
+  if (cur) state.items = state.items.filter(x => x !== cur);
+  state.activeId = state.items[0]?.asset.id || null;
+  clearError();
+  showItem(state.activeId);
+};
+$('fileInput').onchange = (e) => { handleFiles(e.target.files); e.target.value = ''; };
+
+// Drag & drop + Ctrl/Cmd+V paste + Escape (fixes F30!)
+['dragover', 'dragenter'].forEach(ev => $('appCard').addEventListener(ev, e => { e.preventDefault(); $('appCard').classList.add('drag'); }));
+['dragleave', 'drop'].forEach(ev => $('appCard').addEventListener(ev, e => { e.preventDefault(); $('appCard').classList.remove('drag'); }));
+$('appCard').addEventListener('drop', (e) => handleFiles(e.dataTransfer.files));
+
+window.addEventListener('paste', (e) => {
+  const files = [...(e.clipboardData?.files || [])];
+  if (files.length > 0) handleFiles(files);
+});
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if ($('finetuneBox').open) $('finetuneBox').open = false;
+    if ($('mobileMenu').open) $('mobileMenu').open = false;
+  }
+});
+
+// Close mobile menu when clicking an anchor link inside
+$('mobileMenu').querySelectorAll('a').forEach(a => a.onclick = () => { $('mobileMenu').open = false; });
+
+// Cancel & Retry
+$('btnCancel').onclick = async () => {
+  const it = activeItem();
+  if (!it?.job?.id) return;
+  it.job.cancelling = true;
+  $('btnCancel').disabled = true;
+  $('btnCancel').textContent = 'Cancelling...';
+  try {
+    await fetch('/api/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ job_id: it.job.id }) });
+  } catch {
+    showError('Cancel failed', 'Could not contact the local server.');
+  }
+};
+
+async function runReClean(it) {
+  if (!it || it.asset.kind === 'zip') return;
+  $('btnRerun').disabled = true;
+  $('btnRetry').disabled = true;
+  try {
+    const resp = await fetch('/api/process', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        asset_id: it.asset.id,
+        corner: it.cfg.corner,
+        method: it.cfg.method,
+        track_mode: it.cfg.manualBox ? 'manual' : 'auto_recursive',
+        grain: it.cfg.grain,
+        crf: 14,
+        max_passes: 6,
+        manual_box: it.cfg.manualBox,
+        use_box_mask: !!it.cfg.manualBox,
+      }),
+    });
+    const jd = await resp.json().catch(() => ({}));
+    if (!resp.ok) { showError('Could not restart cleanup', jd.error || 'Server refused request.'); return; }
+    if (!jd.reused) {
+      it.job = { id: jd.job_id, status: 'running', pct: 8, stage: 'Re-cleaning with your settings' };
+    }
+    showItem(it.asset.id);
+    startPolling();
+  } catch {
+    showError('Connection lost', 'Could not reach the local server.');
+  } finally {
+    $('btnRerun').disabled = false;
+    $('btnRetry').disabled = false;
+  }
+}
+$('btnRetry').onclick = () => runReClean(activeItem());
+$('btnRerun').onclick = () => runReClean(activeItem());
+
+// Download all batch items as one ZIP (fixes F30!)
+$('btnDownloadAll').onclick = async () => {
+  const jids = state.items.filter(x => x.job?.status === 'done').map(x => x.job.id);
+  if (!jids.length) return;
+  $('btnDownloadAll').disabled = true;
+  $('btnDownloadAll').textContent = 'Packing ZIP...';
+  try {
+    const resp = await fetch('/api/download_batch', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ job_ids: jids }),
+    });
+    const d = await resp.json().catch(() => ({}));
+    if (!resp.ok) { showError('Batch download failed', d.error || 'Could not bundle files.'); return; }
+    const a = document.createElement('a'); a.href = d.url; a.download = d.filename;
+    document.body.appendChild(a); a.click(); a.remove();
+  } catch {
+    showError('Batch download failed', 'Could not reach the local server.');
+  } finally {
+    $('btnDownloadAll').disabled = false;
+    $('btnDownloadAll').textContent = 'Download all (ZIP)';
+  }
+};
+
+// Open folder (cross-platform + proper feedback!)
+$('btnOpenFolder').onclick = async () => {
+  const it = activeItem();
+  if (!it?.job?.id) return;
+  try {
+    const resp = await fetch('/api/open_folder', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ job_id: it.job.id }),
+    });
+    const d = await resp.json().catch(() => ({}));
+    if (!resp.ok) showError('Could not open folder', d.error || 'Not available on this device.');
+    else $('dlStatus').textContent = 'Opened output folder.';
+  } catch {
+    showError('Could not open folder', 'Lost connection to the local server.');
+  }
+};
+
+// Zoom / Full toggle
+$('viewTabs').querySelectorAll('.seg-btn').forEach(btn => {
+  btn.onclick = () => {
+    const it = activeItem();
+    if (!it) return;
+    it.viewMode = btn.dataset.view;
+    updateResultVisual(it);
+  };
+});
+
+// Direct pointer-draggable Before/After wipe helper (blocks native ghost image drag!)
+function bindWipe(frameEl, sliderEl, afterEl, lineEl) {
+  const apply = (pct) => {
+    const v = Math.max(0, Math.min(100, pct));
+    sliderEl.value = String(Math.round(v));
+    afterEl.style.clipPath = `inset(0 0 0 ${v}%)`;
+    lineEl.style.left = v + '%';
+  };
+  sliderEl.addEventListener('input', () => apply(Number(sliderEl.value)));
+  frameEl.addEventListener('dragstart', (e) => e.preventDefault());
+  let dragging = false;
+  let activePid = null;
+  const fromEvent = (e) => {
+    const r = frameEl.getBoundingClientRect();
+    apply(((e.clientX - r.left) / Math.max(1, r.width)) * 100);
+  };
+  frameEl.addEventListener('pointerdown', (e) => {
+    if (frameEl.classList.contains('video-mode')) return;
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    e.preventDefault();
+    dragging = true;
+    activePid = e.pointerId;
+    try { frameEl.setPointerCapture(e.pointerId); } catch {}
+    fromEvent(e);
+  });
+  const onMove = (e) => {
+    if (!dragging || (activePid !== null && e.pointerId !== activePid)) return;
+    e.preventDefault();
+    fromEvent(e);
+  };
+  const onUp = (e) => {
+    if (activePid !== null && e.pointerId !== activePid) return;
+    dragging = false;
+    activePid = null;
+  };
+  frameEl.addEventListener('pointermove', onMove);
+  frameEl.addEventListener('pointerup', onUp);
+  frameEl.addEventListener('pointercancel', onUp);
+  window.addEventListener('pointermove', onMove, { passive: false });
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onUp);
+}
+bindWipe($('resPreview'), $('resSlider'), $('resAfter'), $('resLine'));
+bindWipe($('proofFrame'), $('proofSlider'), $('proofAfterImg'), $('proofLine'));
+
+// Manual Canvas with Pointer Events (works on mouse + touch!) + quadrant highlight
+function loadManualCanvas(aid, url, det, cfg) {
+  if (state.lastCanvasAid === aid && state.curImg) {
+    drawManualCanvas(det, cfg);
+    return;
+  }
+  const img = new Image();
+  img.onload = () => {
+    state.curImg = img;
+    state.lastCanvasAid = aid;
+    drawManualCanvas(det, cfg);
+  };
+  img.src = url;
+}
+function drawManualCanvas(det, cfg) {
+  const cv = $('manualCanvas');
+  if (!state.curImg) return;
+  cv.width = state.curImg.naturalWidth;
+  cv.height = state.curImg.naturalHeight;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(state.curImg, 0, 0);
+
+  // Subtle corner guide when no custom box is active
+  if (!cfg?.manualBox && cfg?.corner && cfg.corner !== 'full') {
+    const qx = (cfg.corner === 'br' || cfg.corner === 'tr') ? cv.width * 0.65 : 0;
+    const qy = (cfg.corner === 'br' || cfg.corner === 'bl') ? cv.height * 0.65 : 0;
+    ctx.fillStyle = 'rgba(196, 30, 43, 0.14)';
+    ctx.fillRect(qx, qy, cv.width * 0.35, cv.height * 0.35);
+  }
+
+  const b = cfg?.manualBox || det;
+  if (!b || !b.w) return;
+  ctx.strokeStyle = cfg?.manualBox ? '#141313' : '#c41e2b';
+  ctx.lineWidth = Math.max(3, Math.round(cv.width / 320));
+  if (cfg?.manualBox) ctx.setLineDash([8, 6]);
+  ctx.strokeRect(b.x, b.y, b.w, b.h);
+  ctx.setLineDash([]);
+}
+function cvPt(e) {
+  const cv = $('manualCanvas');
+  const r = cv.getBoundingClientRect();
+  return {
+    x: Math.max(0, Math.min(cv.width, Math.round((e.clientX - r.left) * cv.width / r.width))),
+    y: Math.max(0, Math.min(cv.height, Math.round((e.clientY - r.top) * cv.height / r.height))),
+  };
+}
+$('manualCanvas').addEventListener('pointerdown', (e) => {
+  const it = activeItem();
+  if (!it || !state.curImg) return;
+  $('manualCanvas').setPointerCapture(e.pointerId);
+  state.dragStart = cvPt(e);
+});
+$('manualCanvas').addEventListener('pointermove', (e) => {
+  const it = activeItem();
+  if (!it || !state.dragStart || !state.curImg) return;
+  const p = cvPt(e);
+  const w = Math.abs(p.x - state.dragStart.x), h = Math.abs(p.y - state.dragStart.y);
+  if (w >= 6 && h >= 6) {
+    it.cfg.manualBox = { x: Math.min(state.dragStart.x, p.x), y: Math.min(state.dragStart.y, p.y), w, h, ncc: 1.0 };
+    syncFineTuneControls(it);
+    drawManualCanvas(it.asset.detected, it.cfg);
+  }
+});
+$('manualCanvas').addEventListener('pointerup', () => { state.dragStart = null; saveSession(); });
+$('manualCanvas').addEventListener('pointercancel', () => { state.dragStart = null; });
+
+$('btnResetBox').onclick = () => {
+  const it = activeItem();
+  if (!it) return;
+  it.cfg.manualBox = null;
+  syncFineTuneControls(it);
+  drawManualCanvas(it.asset.detected, it.cfg);
+  saveSession();
+};
+$('cornerBtns').querySelectorAll('.cbtn').forEach(b => {
+  b.onclick = () => {
+    const it = activeItem();
+    if (!it || it.cfg.manualBox) return;
+    it.cfg.corner = b.dataset.corner;
+    syncFineTuneControls(it);
+    saveSession();
+  };
+});
+$('selMethod').onchange = () => { const it = activeItem(); if (it) { it.cfg.method = $('selMethod').value; saveSession(); } };
+$('chkGrain').onchange = () => { const it = activeItem(); if (it) { it.cfg.grain = $('chkGrain').checked; saveSession(); } };
+
+// Setup OS Tabs + Copy Buttons
+document.querySelectorAll('.os-tab').forEach(tab => {
+  tab.onclick = () => {
+    const os = tab.dataset.os;
+    document.querySelectorAll('.os-tab').forEach(t => {
+      const on = t === tab;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', String(on));
+    });
+    $('osWin').hidden = (os !== 'win');
+    $('osMac').hidden = (os !== 'mac');
+  };
+});
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.onclick = async () => {
+    const txt = $(btn.dataset.copy).textContent;
+    try {
+      await navigator.clipboard.writeText(txt);
+      btn.textContent = 'Copied';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+    } catch {
+      btn.textContent = 'Select text';
+    }
+  };
+});
+
+rehydrateSession();
+</script>
+</body>
+</html>
