@@ -368,6 +368,118 @@ def _refine_highres_star(rgb: np.ndarray, bx: int, by: int, bsz: int, tpl_base: 
     return best[1], best[2], best[3], round(best[4], 4)
 
 
+def _directed_boundary_metrics(
+    rgb: np.ndarray,
+    tpl_base: np.ndarray,
+    x: int,
+    y: int,
+    sz: int,
+    a_peak: float,
+) -> Dict[str, float]:
+    """Measure inward step gradient along the 4-point star perimeter before/after reverse-blend."""
+    ih, iw = rgb.shape[:2]
+    pad = max(8, int(round(sz * 0.25)))
+    x0, y0 = max(0, x - pad), max(0, y - pad)
+    x1, y1 = min(iw, x + sz + pad), min(ih, y + sz + pad)
+    patch = rgb[y0:y1, x0:x1].astype(np.float32)
+    ph, pw = patch.shape[:2]
+    ts = tpl_base if sz == tpl_base.shape[0] else resize_alpha_tpl(tpl_base, sz)
+    ts_n = ts / max(float(ts.max()), 1e-4)
+    alpha_full = np.zeros((ph, pw), dtype=np.float32)
+    ox, oy = x - x0, y - y0
+    alpha_full[oy:oy + sz, ox:ox + sz] = np.clip(ts_n * a_peak, 0.0, 0.90)
+
+    gx_a = cv2.Sobel(alpha_full, cv2.CV_32F, 1, 0, ksize=3)
+    gy_a = cv2.Sobel(alpha_full, cv2.CV_32F, 0, 1, ksize=3)
+    gmag_a = np.hypot(gx_a, gy_a)
+    ring = gmag_a > (0.15 * gmag_a.max())
+    if not ring.any():
+        return {"b_med": 0.0, "b_fp": 0.0, "b_abs": 0.0, "b_qmin": 0.0, "a_med": 0.0, "a_fp": 0.0, "a_abs": 0.0}
+    nx = gx_a[ring] / (gmag_a[ring] + 1e-6)
+    ny = gy_a[ring] / (gmag_a[ring] + 1e-6)
+    ys_r, xs_r = np.where(ring)
+    cy, cx = oy + sz / 2.0, ox + sz / 2.0
+    q_masks = [((ys_r - cy) * sy >= 0) & ((xs_r - cx) * sx >= 0) for sy in (-1, 1) for sx in (-1, 1)]
+
+    def _dot_stats(im3: np.ndarray) -> Tuple[float, float, float, float]:
+        gl = cv2.cvtColor(np.clip(im3, 0, 255).astype(np.uint8), cv2.COLOR_RGB2GRAY).astype(np.float32)
+        gx = cv2.Sobel(gl, cv2.CV_32F, 1, 0, ksize=3)
+        gy = cv2.Sobel(gl, cv2.CV_32F, 0, 1, ksize=3)
+        d = gx[ring] * nx + gy[ring] * ny
+        q_fracs = [float(np.mean(d[m] > 2.0)) for m in q_masks if m.sum() >= 5]
+        return (
+            float(np.median(d)),
+            float(np.mean(d > 2.0)),
+            float(np.mean(np.abs(d))),
+            min(q_fracs) if q_fracs else 0.0,
+        )
+
+    b_med, b_fp, b_abs, b_qmin = _dot_stats(patch)
+    unb = np.clip((patch - 255.0 * alpha_full[..., None]) / np.maximum(1.0 - alpha_full[..., None], 1e-3), 0.0, 255.0)
+    a_med, a_fp, a_abs, _ = _dot_stats(unb)
+    return {
+        "b_med": b_med, "b_fp": b_fp, "b_abs": b_abs, "b_qmin": b_qmin,
+        "a_med": a_med, "a_fp": a_fp, "a_abs": a_abs,
+    }
+
+
+def _verify_boundary_star(
+    rgb: np.ndarray,
+    det: Dict,
+    tpl_base: np.ndarray,
+    max_alpha: float = 0.66,
+) -> Optional[Tuple[int, int, int, float]]:
+    """
+    Fallback detector for busy/textured/wireframe photos where raw NCC drops to ~0.25-0.45.
+    Confirms a genuine translucent white star only if all 4 quadrants show a positive
+    inward step AND reverse-blending collapses the total boundary gradient cleanly.
+    """
+    if float(det.get("ncc", 0.0)) < 0.25:
+        return None
+    h, w = rgb.shape[:2]
+    bx, by, bsz = int(det["x"]), int(det["y"]), int(det["w"])
+    if bsz < 36:
+        return None
+    best = None
+    step_s = max(2, int(round(bsz * 0.04)))
+    for sz in range(max(36, bsz - 6), min(min(w, h) - 4, bsz + 9), step_s):
+        for dy in (-4, -2, 0, 2, 4):
+            for dx in (-4, -2, 0, 2, 4):
+                x, y = bx + dx, by + dy
+                if x < 1 or y < 1 or x + sz + 1 >= w or y + sz + 1 >= h:
+                    continue
+                m = _directed_boundary_metrics(rgb, tpl_base, x, y, sz, 0.30)
+                score = m["b_med"] * m["b_qmin"]
+                if best is None or score > best[0]:
+                    best = (score, x, y, sz, m)
+    if best is None:
+        return None
+    _, x, y, sz, m0 = best
+    if m0["b_med"] < 18.0 or m0["b_fp"] < 0.72 or m0["b_qmin"] < 0.62:
+        return None
+
+    hi = int(round(min(0.68, max_alpha) * 100))
+    best_a = None
+    for a100 in range(12, hi + 1, 2):
+        a = a100 / 100.0
+        ma = _directed_boundary_metrics(rgb, tpl_base, x, y, sz, a)
+        if best_a is None or abs(ma["a_med"]) < best_a[0]:
+            best_a = (abs(ma["a_med"]), a, ma)
+    if best_a is None:
+        return None
+    _, a_fit, _ = best_a
+    # Fine 0.01 alpha refinement
+    for da in (-0.01, 0.0, 0.01):
+        a_try = round(float(np.clip(a_fit + da, 0.12, max_alpha)), 3)
+        mt = _directed_boundary_metrics(rgb, tpl_base, x, y, sz, a_try)
+        if abs(mt["a_med"]) < best_a[0]:
+            best_a = (abs(mt["a_med"]), a_try, mt)
+    _, a_fit, ma = best_a
+    if (ma["a_abs"] < m0["b_abs"] * 0.88) and (abs(ma["a_med"]) < m0["b_med"] * 0.25):
+        return x, y, sz, float(a_fit)
+    return None
+
+
 def _expanded_corner_roi(w: int, h: int, corner: str) -> Tuple[int, int, int, int]:
     if corner == "bl":
         return 0, int(h * 0.62), int(w * 0.50), h
@@ -555,6 +667,35 @@ def recursive_clean_frame(
                     hits.append({"pass": passes_done, "x": bx, "y": by, "w": bsz, "h": bsz, "alpha": round(peel_b, 4), "ncc": round(float(b_det["ncc"]), 3), "role": "band_secondary"})
                     touched_boxes[bkey2] = 1
                     did_edit = True
+
+        # Complex-background photo fallback: when busy wireframes/textures push NCC below 0.42,
+        # confirm via 4-quadrant directed boundary-gradient collapse and peel cleanly without blurring!
+        if (not is_video) and (not hits) and p_idx == 0 and cur_ncc < ncc_stop:
+            cands = [detect_logo(cur, is_video=False, corner=corner), det]
+            bv = None
+            bv_ncc = cur_ncc
+            for cd in cands:
+                bv = _verify_boundary_star(cur, cd, tpl_base, max_alpha=max_allowed_alpha)
+                if bv is not None:
+                    bv_ncc = float(cd.get("ncc", cur_ncc))
+                    break
+            if bv is not None:
+                vx, vy, vsz, va = bv
+                if user_strength is not None and user_strength > 0:
+                    va = float(user_strength)
+                ts_v = tpl_base if vsz == tpl_base.shape[0] else resize_alpha_tpl(tpl_base, vsz)
+                a_v = np.clip((ts_v / max(float(ts_v.max()), 1e-4)) * va, 0.0, 0.90)[:, :, None]
+                pv = cur[vy:vy + vsz, vx:vx + vsz].astype(np.float32)
+                cur[vy:vy + vsz, vx:vx + vsz] = np.clip(
+                    np.round((pv - 255.0 * a_v) / np.maximum(1.0 - a_v, 1e-3)), 0, 255
+                ).astype(np.uint8)
+                hits.append({
+                    "pass": passes_done, "x": vx, "y": vy, "w": vsz, "h": vsz,
+                    "alpha": round(va, 4), "ncc": round(bv_ncc, 3), "role": "boundary_verified",
+                })
+                touched_boxes[(vx // 6, vy // 6, vsz // 6)] = 1
+                converged = True
+                break
 
         # Check convergence after pass edits!
         if cur_ncc < ncc_stop and (not did_edit or p_idx >= 1):
