@@ -546,9 +546,16 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    pid_file = APP_DIR / ".spotclean.pid"
+    port_file = APP_DIR / ".spotclean.port"
+    try:
+        pid_file.write_text(str(os.getpid()), encoding="ascii")
+        port_file.write_text(str(PORT), encoding="ascii")
+    except OSError:
+        pass
     url = f"http://127.0.0.1:{PORT}"
     print(f"======================================================")
-    print(f"  Offline Gemini / Flow Logo Tracer & Remover Studio")
+    print(f"  SpotClean Studio - Offline Watermark Remover")
     print(f"  Running 100% locally at: {url}")
     print(f"  FFmpeg: {engine.FFMPEG_PATH}")
     print(f"  Press Ctrl+C to stop.")
@@ -561,6 +568,12 @@ def main():
         print("\nShutting down cleanly...")
     finally:
         srv.server_close()
+        try:
+            if pid_file.exists() and pid_file.read_text(encoding="ascii").strip() == str(os.getpid()):
+                pid_file.unlink(missing_ok=True)
+                port_file.unlink(missing_ok=True)
+        except OSError:
+            pass
 
 
 if __name__ == "__main__":

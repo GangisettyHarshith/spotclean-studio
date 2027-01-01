@@ -72,22 +72,32 @@ if (Test-Path $VenvPy) {
 }
 
 # 3. Install required Python packages only if missing
-& $PyExe -c "import cv2, numpy, PIL" 2>$null
-if ($LASTEXITCODE -ne 0) {
+$prevEap = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
+& $PyExe -c "import importlib.util, sys; sys.exit(0 if all(importlib.util.find_spec(m) for m in ('cv2','numpy','PIL')) else 1)"
+$depsOk = ($LASTEXITCODE -eq 0)
+if (-not $depsOk) {
     Step "Installing required packages (opencv-python, numpy, pillow)..."
-    & $PyExe -m pip install --upgrade pip opencv-python numpy pillow
-    if ($LASTEXITCODE -ne 0) {
+    & $PyExe -m pip install --upgrade pip
+    & $PyExe -m pip install -r (Join-Path $AppDir "requirements.txt")
+    $pipExit = $LASTEXITCODE
+    $ErrorActionPreference = $prevEap
+    if ($pipExit -ne 0) {
         throw "Package installation failed."
     }
     Ok "Python packages installed."
 } else {
+    $ErrorActionPreference = $prevEap
     Ok "Python packages already installed (opencv-python, numpy, pillow)."
 }
 
 # 4. Check FFmpeg (needed for video export; photos work without it)
+$ffAppLocal = Join-Path $AppDir "tools\ffmpeg\ffmpeg.exe"
 $ffLocal = Join-Path $RootDir "tools\ffmpeg\ffmpeg.exe"
 $ffSys   = Get-Command ffmpeg -ErrorAction SilentlyContinue
-if (Test-Path $ffLocal) {
+if (Test-Path $ffAppLocal) {
+    Ok "FFmpeg found: $ffAppLocal"
+} elseif (Test-Path $ffLocal) {
     Ok "FFmpeg found: $ffLocal"
 } elseif ($ffSys) {
     Ok "FFmpeg found on PATH: $($ffSys.Source)"
@@ -110,11 +120,29 @@ if (-not $NoAlias) {
             $shimBody = @"
 @echo off
 setlocal
-if "%~1"=="-Clean" (
-  "$PyExe" "$AppDir\recursive_clean_cli.py" %2 %3 %4 %5
-) else (
-  "$PyExe" "$AppDir\server.py"
-)
+if /i "%~1"=="-Stop" goto do_stop
+if /i "%~1"=="--stop" goto do_stop
+if /i "%~1"=="-Clean" goto do_clean
+if /i "%~1"=="--clean" goto do_clean
+if /i "%~1"=="-Port" goto do_port
+if /i "%~1"=="--port" goto do_port
+goto do_serve
+
+:do_stop
+powershell.exe -NoProfile -Command "`$pf = '$AppDir\.spotclean.pid'; if (Test-Path `$pf) { `$p = (Get-Content `$pf | Select-Object -First 1); if (`$p -match '^\d+$') { Stop-Process -Id ([int]`$p) -Force -ErrorAction SilentlyContinue; Write-Host '[SpotClean] Stopped server.' } Remove-Item `$pf,'$AppDir\.spotclean.port' -Force -ErrorAction SilentlyContinue } else { `$c = Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue; if (`$c) { `$c | ForEach-Object { Stop-Process -Id `$_.OwningProcess -Force -ErrorAction SilentlyContinue }; Write-Host '[SpotClean] Stopped server on port 8765.' } else { Write-Host '[SpotClean] No running SpotClean server found.' } }"
+exit /b %errorlevel%
+
+:do_clean
+"$PyExe" "$AppDir\recursive_clean_cli.py" "%~2" %3 %4 %5 %6 %7 %8 %9
+exit /b %errorlevel%
+
+:do_port
+if not "%~2"=="" set "LOGO_REMOVER_PORT=%~2"
+goto do_serve
+
+:do_serve
+"$PyExe" "$AppDir\server.py"
+exit /b %errorlevel%
 "@
         }
         Set-Content -Path $ShimCmd -Value $shimBody -Encoding ascii

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SpotClean Studio — One-shot macOS / Linux Setup Script.
+# SpotClean Studio - One-shot macOS / Linux Setup Script.
 # Creates a local Python venv, installs dependencies, checks FFmpeg,
 # and installs the global `run-watermark` command into ~/.local/bin.
 set -euo pipefail
@@ -27,7 +27,7 @@ warn() { printf '\033[33m[Warn] \033[0m %s\n' "$1"; }
 
 echo ""
 echo "====================================================="
-echo "  SpotClean Studio — macOS / Linux One-Shot Setup"
+echo "  SpotClean Studio - macOS / Linux One-Shot Setup"
 echo "====================================================="
 
 # 1. Verify required files
